@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务管理 - AutoBlog Hub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Cabinet Grotesk', 'sans-serif'],
+                        'body': ['Outfit', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'accent': {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-body text-gray-600 leading-relaxed antialiased">
+
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 via-gray-50 to-emerald-50 opacity-50"></div>
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.03) 1px, transparent 0); background-size: 48px 48px;"></div>
+    </div>
+
+    <div class="relative z-10 min-h-screen">
+
+        <!-- 头部导航 -->
+        <header class="border-b border-gray-200/50 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-[1400px] mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <a href="/" class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-accent-400 to-accent-600 rounded-xl flex items-center justify-center shadow-lg shadow-accent-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h1 class="font-display font-bold text-xl tracking-tight text-gray-900">任务管理</h1>
+                            </div>
+                        </a>
+                    </div>
+
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a href="/" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">概览</a>
+                        <a href="/repositories" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">仓库</a>
+                        <a href="/tasks" class="text-sm font-medium text-gray-900">任务</a>
+                        <a href="/settings" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">设置</a>
+                    </nav>
+
+                    <button onclick="refreshTasks()" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        刷新
+                    </button>
+                    <button onclick="clearExecutionRecords()" class="px-4 py-2 bg-red-50 text-red-700 text-sm font-medium rounded-xl hover:bg-red-100 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        清理记录
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="max-w-[1400px] mx-auto px-6 py-12">
+
+            <!-- 页面标题 -->
+            <div class="mb-8">
+                <h2 class="font-display font-bold text-3xl tracking-tight text-gray-900 mb-2">采集任务</h2>
+                <p class="text-gray-500">查看所有文章采集任务的执行状态和进度</p>
+            </div>
+
+            <!-- 任务统计 -->
+            <section class="mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-[2.5rem] p-6 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                </svg>
+                            </div>
+                            <div class="text-3xl font-bold font-mono text-gray-900" id="totalTasks">0</div>
+                        </div>
+                        <div class="text-sm font-medium text-gray-500">总任务数</div>
+                    </div>
+
+                    <div class="bg-white rounded-[2.5rem] p-6 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-accent-400 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div class="text-3xl font-bold font-mono text-gray-900" id="completedTasks">0</div>
+                        </div>
+                        <div class="text-sm font-medium text-gray-500">已完成</div>
+                    </div>
+
+                    <div class="bg-white rounded-[2.5rem] p-6 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div class="text-3xl font-bold font-mono text-gray-900" id="runningTasks">0</div>
+                        </div>
+                        <div class="text-sm font-medium text-gray-500">运行中</div>
+                    </div>
+
+                    <div class="bg-white rounded-[2.5rem] p-6 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-red-400 to-red-600 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div class="text-3xl font-bold font-mono text-gray-900" id="failedTasks">0</div>
+                        </div>
+                        <div class="text-sm font-medium text-gray-500">失败</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 任务列表 -->
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-display font-semibold text-xl text-gray-900">任务列表</h3>
+                    <div class="flex items-center gap-3">
+                        <select id="statusFilter" class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all">
+                            <option value="">全部状态</option>
+                            <option value="pending">等待中</option>
+                            <option value="running">运行中</option>
+                            <option value="completed">已完成</option>
+                            <option value="failed">失败</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="taskList" class="space-y-4">
+                    <!-- 任务卡片将在这里动态生成 -->
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- 任务详情模态框 -->
+    <div id="taskDetailModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeTaskDetail()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-display font-bold text-2xl text-gray-900">任务详情</h3>
+                        <button onclick="closeTaskDetail()" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="taskDetailContent">
+                        <!-- 任务详情内容将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/tasks_new.js"></script>
+</body>
+</html>

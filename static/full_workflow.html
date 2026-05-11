@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完整工作流 - GitHub文章自动更新系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .checkbox-item input {
+            margin-right: 10px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .steps-list {
+            list-style: none;
+        }
+
+        .step-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .step-item.completed {
+            border-left-color: #28a745;
+        }
+
+        .step-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .step-text {
+            flex: 1;
+        }
+
+        .step-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 完整工作流</h1>
+            <p>GitHub文章自动更新系统 - 一键采集、改写、推送</p>
+        </div>
+
+        <!-- 工作流配置表单 -->
+        <div class="card">
+            <h2>⚙️ 工作流配置</h2>
+            <form id="workflow-form">
+                <div class="form-group">
+                    <label for="articles_per_category">每个分类采集文章数</label>
+                    <input type="number" id="articles_per_category" name="articles_per_category"
+                           value="5" min="1" max="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_audience">目标受众</label>
+                    <input type="text" id="target_audience" name="target_audience"
+                           value="欧美科技爱好者" required>
+                </div>
+
+                <div class="form-group">
+                    <label>功能开关</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="use_smart_collection" name="use_smart_collection" checked>
+                            <label for="use_smart_collection">智能采集V3 (XAI + Bright Data + AI改写)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="use_ai_keywords" name="use_ai_keywords" checked>
+                            <label for="use_ai_keywords">AI生成关键词</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="enable_ai_rewrite" name="enable_ai_rewrite" checked>
+                            <label for="enable_ai_rewrite">AI改写内容</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="enable_image_processing" name="enable_image_processing" checked>
+                            <label for="enable_image_processing">图片处理</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="enable_github_push" name="enable_github_push" checked>
+                            <label for="enable_github_push">GitHub推送</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="start-btn">
+                    🚀 启动完整工作流
+                </button>
+            </form>
+        </div>
+
+        <!-- 进度显示 -->
+        <div class="card progress-section" id="progress-section">
+            <h2>📊 工作流进度</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill">0%</div>
+            </div>
+            <ul class="steps-list" id="steps-list"></ul>
+        </div>
+
+        <!-- 结果显示 -->
+        <div class="card results-section" id="results-section">
+            <h2>✅ 工作流结果</h2>
+            <div id="results-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket连接
+        const ws = new WebSocket(`ws://${window.location.host}/ws/workflow`);
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            console.log('收到工作流消息:', data);
+
+            if (data.type === 'workflow_progress') {
+                updateProgress(data);
+            }
+        };
+
+        ws.onopen = () => {
+            console.log('工作流WebSocket已连接');
+        };
+
+        ws.onerror = (error) => {
+            console.error('WebSocket错误:', error);
+        };
+
+        let currentTaskId = null;
+
+        // 表单提交
+        document.getElementById('workflow-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            // 处理checkbox
+            data.use_smart_collection = document.getElementById('use_smart_collection').checked;
+            data.use_ai_keywords = document.getElementById('use_ai_keywords').checked;
+            data.enable_ai_rewrite = document.getElementById('enable_ai_rewrite').checked;
+            data.enable_image_processing = document.getElementById('enable_image_processing').checked;
+            data.enable_github_push = document.getElementById('enable_github_push').checked;
+
+            const btn = document.getElementById('start-btn');
+            setButtonLoading(btn, true, '⏳ 正在启动工作流...');
+
+            try {
+                const response = await fetch('/api/workflow/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    currentTaskId = result.task_id;
+                    setButtonLoading(btn, false, '✅ 工作流已启动');
+
+                    // 显示进度区域
+                    document.getElementById('progress-section').classList.add('active');
+
+                    // 开始轮询任务状态
+                    pollTaskStatus(result.task_id);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('启动工作流失败:', error);
+                setButtonLoading(btn, false, '🚀 启动完整工作流');
+                alert('❌ 启动失败：' + error.message);
+            }
+        });
+
+        // 轮询任务状态
+        async function pollTaskStatus(taskId) {
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/workflow/tasks/${taskId}`);
+                    const task = await response.json();
+
+                    // 更新进度条
+                    document.getElementById('progress-fill').style.width = task.progress + '%';
+                    document.getElementById('progress-fill').textContent = task.progress + '%';
+
+                    if (task.status === 'completed') {
+                        clearInterval(pollInterval);
+                        displayResults(task.result);
+                    } else if (task.status === 'failed') {
+                        clearInterval(pollInterval);
+                        alert('❌ 工作流失败: ' + task.error);
+                    }
+                } catch (error) {
+                    console.error('获取任务状态失败:', error);
+                    clearInterval(pollInterval);
+                }
+            }, 3000);
+        }
+
+        // 更新进度
+        function updateProgress(data) {
+            const stepsList = document.getElementById('steps-list');
+            const existingStep = document.getElementById(`step-${data.step}`);
+
+            if (!existingStep) {
+                const stepItem = document.createElement('li');
+                stepItem.className = 'step-item';
+                stepItem.id = `step-${data.step}`;
+                stepItem.innerHTML = `
+                    <div class="step-text">
+                        <strong>${data.step}</strong>
+                        ${data.message ? `<div>${data.message}</div>` : ''}
+                    </div>
+                    <div class="step-time">${new Date().toLocaleTimeString()}</div>
+                `;
+                stepsList.appendChild(stepItem);
+            } else {
+                // 更新现有步骤
+                if (data.step === 'completed') {
+                    existingStep.classList.add('completed');
+                } else if (data.step === 'failed') {
+                    existingStep.classList.add('failed');
+                }
+            }
+        }
+
+        // 显示结果
+        function displayResults(result) {
+            const resultsSection = document.getElementById('results-section');
+            const resultsContent = document.getElementById('results-content');
+
+            if (result.success) {
+                const stats = result.stats;
+                resultsContent.innerHTML = `
+                    <div class="result-item">
+                        <h3>🎉 工作流完成！</h3>
+                        <p><strong>处理的分类:</strong> ${stats.categories_processed}</p>
+                        <p><strong>采集的文章:</strong> ${stats.articles_collected}</p>
+                        <p><strong>AI改写的文章:</strong> ${stats.articles_rewritten}</p>
+                        <p><strong>图片处理:</strong> ${stats.images_uploaded}</p>
+                        <p><strong>GitHub推送:</strong> ${stats.github_pushed}</p>
+                    </div>
+                `;
+            } else {
+                resultsContent.innerHTML = `
+                    <div class="result-item">
+                        <h3>❌ 工作流失败</h3>
+                        <p>${result.error || result.message}</p>
+                    </div>
+                `;
+            }
+
+            resultsSection.classList.add('active');
+        }
+
+        // 设置按钮加载状态
+        function setButtonLoading(btn, loading, text) {
+            btn.disabled = loading;
+            if (loading) {
+                btn.innerHTML = `<span class="spinner"></span> <span class="btn-text">${text}</span>`;
+            } else {
+                btn.innerHTML = `<span class="btn-text">${text}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

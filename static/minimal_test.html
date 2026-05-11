@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>极简测试</title>
+</head>
+<body>
+    <h1>测试页面</h1>
+    <p>如果你能看到这行字，说明HTML加载正常</p>
+    <button onclick="testAPI()">测试API</button>
+    <div id="result"></div>
+
+    <script>
+        function testAPI() {
+            document.getElementById('result').innerHTML = '正在测试API...';
+            fetch('/api/repositories')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('result').innerHTML =
+                        '✅ API正常！<br>' +
+                        '仓库数量: ' + data.repositories.length;
+                })
+                .catch(err => {
+                    document.getElementById('result').innerHTML = '❌ 错误: ' + err.message;
+                });
+        }
+    </script>
+</body>
+</html>

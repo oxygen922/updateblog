@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简化测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .button { background: #22c55e; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .button:hover { background: #16a34a; }
+        .result { margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px; font-family: monospace; white-space: pre-wrap; }
+        .success { background: #dcfce7; color: #166534; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+        .stats { font-size: 24px; font-weight: bold; margin: 10px 0; }
+        #running { color: #22c55e; }
+        #idle { color: #6b7280; }
+    </style>
+</head>
+<body>
+    <h1>🧪 简化测试页面 - 立即运行功能</h1>
+
+    <div class="section">
+        <h2>📊 当前状态</h2>
+        <div class="stats">运行中: <span id="running">0</span> | 空闲中: <span id="idle">1</span></div>
+        <button class="button" onclick="testWorkflow()">🚀 立即运行测试</button>
+        <div id="result" class="result info">点击按钮开始测试...</div>
+    </div>
+
+    <div class="section">
+        <h2>📋 测试步骤</h2>
+        <ol>
+            <li>点击绿色按钮"立即运行测试"</li>
+            <li>观察上方"运行中"数字是否变化</li>
+            <li>查看下方结果区域</li>
+        </ol>
+    </div>
+
+    <script>
+        console.log('🚀 页面加载完成');
+
+        async function testWorkflow() {
+            const result = document.getElementById('result');
+            const running = document.getElementById('running');
+            const idle = document.getElementById('idle');
+
+            console.log('🎯 开始测试...');
+            result.className = 'result info';
+            result.textContent = '正在启动工作流...';
+
+            try {
+                // 步骤1：启动工作流
+                console.log('📡 步骤1：调用API启动工作流...');
+                const response = await fetch('/api/repositories/oxygen922/testsitetem/run?articles_per_category=1', {
+                    method: 'POST'
+                });
+
+                console.log('📡 API响应状态:', response.status);
+
+                const data = await response.json();
+                console.log('📡 API响应数据:', data);
+
+                if (response.ok && data.success) {
+                    // 步骤2：更新统计显示
+                    console.log('📊 步骤2：更新统计显示...');
+                    const currentRunning = parseInt(running.textContent) || 0;
+                    const currentIdle = parseInt(idle.textContent) || 0;
+
+                    running.textContent = currentRunning + 1;
+                    idle.textContent = currentIdle > 0 ? currentIdle - 1 : 0;
+
+                    console.log('✅ 统计更新完成！');
+                    console.log('新的运行中数量:', running.textContent);
+                    console.log('新的空闲中数量:', idle.textContent);
+
+                    // 步骤3：显示结果
+                    result.className = 'result success';
+                    result.innerHTML = `<strong>✅ 测试成功！</strong>\n\n` +
+                        `任务ID: ${data.task_id}\n` +
+                        `仓库: ${data.repo}\n` +
+                        `文章数: ${data.articles_per_category}\n\n` +
+                        `✅ "运行中"统计已更新: ${currentRunning} → ${running.textContent}\n` +
+                        `✅ "空闲中"统计已更新: ${currentIdle} → ${idle.textContent}\n\n` +
+                        `🔄 3秒后跳转到进度页面...`;
+
+                    // 步骤4：跳转到进度页面
+                    setTimeout(() => {
+                        console.log('🔄 准备跳转到进度页面...');
+                        window.location.href = `/progress?task_id=${data.task_id}`;
+                    }, 3000);
+
+                } else {
+                    throw new Error(data.detail || data.message || '启动失败');
+                }
+
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                result.className = 'result error';
+                result.innerHTML = `<strong>❌ 测试失败</strong>\n\n` +
+                    `错误信息: ${error.message}\n\n` +
+                    `请检查：\n` +
+                    `1. 服务器是否正在运行 (http://localhost:8001)\n` +
+                    `2. 浏览器控制台是否有错误 (按F12查看)\n` +
+                    `3. 网络连接是否正常`;
+            }
+        }
+
+        // 页面加载时的初始化
+        console.log('✅ 简化测试页面初始化完成');
+        console.log('💡 提示：按F12打开控制台可以看到详细日志');
+    </script>
+</body>
+</html>

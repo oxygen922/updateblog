@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>功能测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { border: 2px solid #333; padding: 20px; margin: 20px 0; border-radius: 10px; }
+        button { padding: 15px 30px; font-size: 18px; margin: 10px; cursor: pointer; }
+        .success { background: #22c55e; color: white; border: none; border-radius: 5px; }
+        .info { background: #3b82f6; color: white; border: none; border-radius: 5px; }
+        #result { margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 5px; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🧪 完整功能测试</h1>
+
+    <div class="test-section">
+        <h2>步骤1：测试立即运行功能</h2>
+        <p>点击按钮启动工作流，观察统计数据变化</p>
+        <button class="success" onclick="testWorkflow()">🚀 启动工作流</button>
+        <div id="result">等待操作...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 当前状态</h2>
+        <p>运行中: <strong id="running">0</strong> | 空闲中: <strong id="idle">1</strong></p>
+    </div>
+
+    <div class="test-section">
+        <h2>🔗 快速链接</h2>
+        <button class="info" onclick="window.location.href='/repositories'">仓库页面</button>
+        <button class="info" onclick="window.location.href='/tasks'">任务页面</button>
+        <button class="info" onclick="testProgress()">进度页面测试</button>
+    </div>
+
+    <script>
+        console.log('✅ 测试页面加载完成');
+
+        async function testWorkflow() {
+            const result = document.getElementById('result');
+            const running = document.getElementById('running');
+            const idle = document.getElementById('idle');
+
+            result.textContent = '正在启动工作流...';
+            console.log('🚀 开始测试...');
+
+            try {
+                const response = await fetch('/api/repositories/oxygen922/testsitetem/run?articles_per_category=1', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                console.log('📡 API响应:', data);
+
+                if (response.ok && data.success) {
+                    // 更新统计显示
+                    const currentRunning = parseInt(running.textContent) || 0;
+                    const currentIdle = parseInt(idle.textContent) || 0;
+
+                    running.textContent = currentRunning + 1;
+                    idle.textContent = currentIdle > 0 ? currentIdle - 1 : 0;
+
+                    result.innerHTML = `<strong>✅ 成功！</strong>\n\n` +
+                        `任务ID: ${data.task_id}\n` +
+                        `仓库: ${data.repo}\n\n` +
+                        `✅ 统计已更新: 运行中 ${currentRunning} → ${running.textContent}\n` +
+                        `✅ 统计已更新: 空闲中 ${currentIdle} → ${idle.textContent}\n\n` +
+                        `👉 点击下方按钮查看进度`;
+
+                    console.log('✅ 测试成功！');
+                } else {
+                    throw new Error(data.detail || data.message);
+                }
+
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                result.innerHTML = `<strong>❌ 失败</strong>\n\n错误: ${error.message}`;
+            }
+        }
+
+        function testProgress() {
+            const taskId = 'test-' + Date.now();
+            console.log('🔄 测试进度页面跳转...');
+            window.location.href = `/progress?task_id=${taskId}`;
+        }
+    </script>
+</body>
+</html>

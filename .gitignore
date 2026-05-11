@@ -1,0 +1,101 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables (keep .env.template)
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Output and data directories (optional - uncomment if you want to ignore)
+# data/
+# output/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Claude Code memory
+.claude/
+
+# Temporary JSON files from testing
+*_temp.json
+*_fixed.json
+payload.json
+unsplash_keywords.json
+temp_*.json
+
+# Debug files
+debug_*.py
+debug_*.txt
+debug_*.html
+
+# Test scripts
+test_*.py
+check_*.py
+quick_test.py
+monitor.py
+
+# Fix scripts (one-time use)
+fix_*.py
+push_*.py
+update_*.py
+generate_*.py
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Sensitive files (never commit)
+.env
+config/repositories.json
+data/repositories.json
+.zcf/

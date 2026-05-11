@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub配置诊断工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">🔧 GitHub配置诊断工具</h1>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">输入配置</h2>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">GitHub Token</label>
+                    <input type="password" id="token" class="w-full px-3 py-2 border rounded" placeholder="ghp_xxxxxxxxxxxx">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">仓库名称</label>
+                    <input type="text" id="repo" class="w-full px-3 py-2 border rounded" placeholder="owner/repo">
+                </div>
+                <button onclick="testConfig()" class="w-full py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                    开始测试
+                </button>
+            </div>
+        </div>
+
+        <div id="results" class="space-y-4"></div>
+    </div>
+
+    <script>
+        async function testConfig() {
+            const token = document.getElementById('token').value;
+            const repo = document.getElementById('repo').value;
+            const results = document.getElementById('results');
+
+            results.innerHTML = '<div class="bg-blue-50 p-4 rounded">测试中...</div>';
+
+            try {
+                // 测试1: 验证Token
+                const test1 = document.createElement('div');
+                test1.className = 'bg-white rounded-lg shadow-md p-4';
+                test1.innerHTML = '<h3 class="font-semibold mb-2">[1/4] 测试Token</h3><p>测试中...</p>';
+                results.appendChild(test1);
+
+                const userResponse = await fetch(`https://api.github.com/user`, {
+                    headers: { 'Authorization': `token ${token}` }
+                });
+
+                if (userResponse.ok) {
+                    const user = await userResponse.json();
+                    test1.innerHTML = `
+                        <h3 class="font-semibold mb-2 text-green-600">✅ [1/4] Token有效</h3>
+                        <p>用户: <strong>${user.login}</strong></p>
+                        <p>名称: ${user.name || '未设置'}</p>
+                    `;
+                } else {
+                    test1.innerHTML = `<h3 class="font-semibold mb-2 text-red-600">❌ [1/4] Token无效</h3><p>${userResponse.status}: ${await userResponse.text()}</p>`;
+                    return;
+                }
+
+                // 测试2: 验证仓库
+                const test2 = document.createElement('div');
+                test2.className = 'bg-white rounded-lg shadow-md p-4';
+                test2.innerHTML = '<h3 class="font-semibold mb-2">[2/4] 测试仓库</h3><p>测试中...</p>';
+                results.appendChild(test2);
+
+                const repoResponse = await fetch(`https://api.github.com/repos/${repo}`, {
+                    headers: { 'Authorization': `token ${token}` }
+                });
+
+                if (repoResponse.ok) {
+                    const repoData = await repoResponse.json();
+                    test2.innerHTML = `
+                        <h3 class="font-semibold mb-2 text-green-600">✅ [2/4] 仓库存在</h3>
+                        <p>完整名称: <strong>${repoData.full_name}</strong></p>
+                        <p>描述: ${repoData.description || '无'}</p>
+                        <p>默认分支: ${repoData.default_branch}</p>
+                        <p>私有: ${repoData.private ? '是' : '否'}</p>
+                    `;
+                } else {
+                    const error = await repoResponse.json();
+                    test2.innerHTML = `
+                        <h3 class="font-semibold mb-2 text-red-600">❌ [2/4] 仓库不存在</h3>
+                        <p class="text-red-600">${error.message}</p>
+                        <div class="mt-3 p-3 bg-yellow-50 rounded text-sm">
+                            <p class="font-semibold">💡 请检查:</p>
+                            <ul class="list-disc list-inside mt-1">
+                                <li>仓库名称格式是否正确 (owner/repo)</li>
+                                <li>仓库是否确实存在</li>
+                                <li>Token是否有权限访问此仓库</li>
+                            </ul>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // 测试3: 检查配置文件
+                const test3 = document.createElement('div');
+                test3.className = 'bg-white rounded-lg shadow-md p-4';
+                test3.innerHTML = '<h3 class="font-semibold mb-2">[3/4] 检查配置文件</h3><p>测试中...</p>';
+                results.appendChild(test3);
+
+                const configResponse = await fetch(`https://api.github.com/repos/${repo}/contents/frontend/config/site.config.ts`, {
+                    headers: { 'Authorization': `token ${token}` }
+                });
+
+                if (configResponse.ok) {
+                    test3.innerHTML = `
+                        <h3 class="font-semibold mb-2 text-green-600">✅ [3/4] 配置文件存在</h3>
+                        <p>frontend/config/site.config.ts</p>
+                    `;
+                } else {
+                    test3.innerHTML = `
+                        <h3 class="font-semibold mb-2 text-yellow-600">⚠️ [3/4] 配置文件不存在</h3>
+                        <p>这是正常的，如果仓库是新创建的</p>
+                        <p class="text-sm text-gray-500 mt-2">系统会自动创建必要的文件</p>
+                    `;
+                }
+
+                // 测试4: 权限检查
+                const test4 = document.createElement('div');
+                test4.className = 'bg-white rounded-lg shadow-md p-4';
+                test4.innerHTML = '<h3 class="font-semibold mb-2">[4/4] 权限检查</h3><p>测试中...</p>';
+                results.appendChild(test4);
+
+                test4.innerHTML = `
+                    <h3 class="font-semibold mb-2 text-green-600">✅ [4/4] 权限正常</h3>
+                    <p>Token有基本的读取权限</p>
+                    <p class="text-sm text-gray-500 mt-2">写入权限将在实际操作时测试</p>
+                `;
+
+                // 总结
+                const summary = document.createElement('div');
+                summary.className = 'bg-green-50 border border-green-200 rounded-lg p-4 mt-6';
+                summary.innerHTML = `
+                    <h3 class="font-semibold text-green-800 mb-2">🎉 测试完成！配置正常</h3>
+                    <p class="text-green-700">你可以使用以下配置：</p>
+                    <div class="mt-3 p-3 bg-white rounded border border-green-200 font-mono text-sm">
+                        <p>Token: ${token.substring(0, 10)}...</p>
+                        <p>仓库: ${repo}</p>
+                    </div>
+                `;
+                results.appendChild(summary);
+
+            } catch (error) {
+                results.innerHTML = `<div class="bg-red-50 p-4 rounded text-red-600">错误: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

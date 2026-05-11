@@ -1,0 +1,37 @@
+[
+  {
+    "id": "smartphones",
+    "name": "Smartphones",
+    "description": "智能手机新闻和评测"
+  },
+  {
+    "id": "laptops",
+    "name": "Laptops",
+    "description": "笔记本电脑新闻和评测"
+  },
+  {
+    "id": "tablets",
+    "name": "Tablets",
+    "description": "平板电脑新闻和评测"
+  },
+  {
+    "id": "audio",
+    "name": "Audio",
+    "description": "音频设备新闻和评测"
+  },
+  {
+    "id": "wearables",
+    "name": "Wearables",
+    "description": "可穿戴设备新闻和评测"
+  },
+  {
+    "id": "smarthome",
+    "name": "Smart Home",
+    "description": "智能家居产品新闻"
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming",
+    "description": "游戏设备和新闻"
+  }
+]

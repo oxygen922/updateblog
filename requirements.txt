@@ -1,0 +1,34 @@
+PyGithub==2.1.1
+python-dotenv==1.0.0
+boto3==1.34.34
+requests==2.31.0
+aiohttp==3.9.1
+loguru==0.7.2
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# FastAPI和Web相关
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+websockets==12.0
+jinja2==3.1.3
+aiofiles==23.2.1
+python-multipart==0.0.6
+
+# Git操作
+GitPython==3.1.40
+
+# AI处理
+openai==1.10.0
+
+# 定时任务
+apscheduler==3.10.4
+
+# 图片处理
+Pillow==10.2.0
+
+# RSS解析（多源采集）
+feedparser==6.0.10
+
+# 阿里云IQS官方SDK
+alibabacloud-iqs20241111==1.7.3

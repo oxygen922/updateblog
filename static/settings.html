@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置 - AutoBlog Hub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Cabinet Grotesk', 'sans-serif'],
+                        'body': ['Outfit', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'accent': {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-body text-gray-600 leading-relaxed antialiased">
+
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 via-gray-50 to-emerald-50 opacity-50"></div>
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.03) 1px, transparent 0); background-size: 48px 48px;"></div>
+    </div>
+
+    <div class="relative z-10 min-h-screen">
+
+        <!-- 头部导航 -->
+        <header class="border-b border-gray-200/50 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-[1400px] mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <a href="/" class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-accent-400 to-accent-600 rounded-xl flex items-center justify-center shadow-lg shadow-accent-500/30">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h1 class="font-display font-bold text-xl tracking-tight text-gray-900">系统设置</h1>
+                            </div>
+                        </a>
+                    </div>
+
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a href="/" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">概览</a>
+                        <a href="/repositories" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">仓库</a>
+                        <a href="/tasks" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">任务</a>
+                        <a href="/settings" class="text-sm font-medium text-gray-900">设置</a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="max-w-[1400px] mx-auto px-6 py-12">
+
+            <!-- 页面标题 -->
+            <div class="mb-8">
+                <h2 class="font-display font-bold text-3xl tracking-tight text-gray-900 mb-2">配置管理</h2>
+                <p class="text-gray-500">管理API密钥、调度器配置和系统偏好设置</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左侧：设置列表 -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-6 sticky top-28">
+                        <h3 class="font-display font-semibold text-lg text-gray-900 mb-4">设置类别</h3>
+                        <nav class="space-y-2">
+                            <button onclick="showSettingSection('api')" class="setting-tab w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-3" data-section="api">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121.859 6.698l-4.293 4.293a1 1 0 01-.293.707V7z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">API配置</div>
+                                    <div class="text-xs text-gray-500">DeepSeek、R2等</div>
+                                </div>
+                            </button>
+
+                            <button onclick="showSettingSection('scheduler')" class="setting-tab w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-3" data-section="scheduler">
+                                <div class="w-10 h-10 bg-accent-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-accent-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">调度器设置</div>
+                                    <div class="text-xs text-gray-500">采集频率、时间</div>
+                                </div>
+                            </button>
+
+                            <button onclick="showSettingSection('system')" class="setting-tab w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-3" data-section="system">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 4.761 1.106A7.606 7.606 0 0120 11.085V7a7.606 7.606 0 01-2.99-6.013c-1.451.28-3.218.166-4.761 1.106a1.724 1.724 0 00-2.573-1.066c-.426 1.756-2.924 1.756-3.35 0z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">系统偏好</div>
+                                    <div class="text-xs text-gray-500">日志、缓存等</div>
+                                </div>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- 右侧：设置内容 -->
+                <div class="lg:col-span-2">
+                    <!-- API配置 -->
+                    <div id="section-api" class="setting-section bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                        <h3 class="font-display font-semibold text-xl text-gray-900 mb-6">API配置</h3>
+
+                        <form class="space-y-6">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">DeepSeek API Key</label>
+                                <input type="password" id="deepseekKey" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                <p class="text-xs text-gray-400">用于AI智能推荐文章源</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Cloudflare R2配置</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <input type="text" id="r2AccountId" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm" placeholder="Account ID">
+                                    </div>
+                                    <div>
+                                        <input type="text" id="r2BucketName" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all text-sm" placeholder="Bucket名称">
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-400">图片上传到R2对象存储</p>
+                            </div>
+
+                            <div class="flex gap-3 pt-4">
+                                <button type="button" onclick="saveApiSettings()" class="px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-medium rounded-xl hover:from-accent-600 hover:to-accent-700 active:scale-[0.98] transition-all duration-200">
+                                    保存配置
+                                </button>
+                                <button type="button" onclick="testApiConnection()" class="px-6 py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition-colors">
+                                    测试连接
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 调度器设置 -->
+                    <div id="section-scheduler" class="setting-section hidden bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                        <h3 class="font-display font-semibold text-xl text-gray-900 mb-6">调度器设置</h3>
+
+                        <form class="space-y-6">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">启用自动调度</label>
+                                <div class="flex items-center gap-3">
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="schedulerEnabled" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-accent-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:transition-all peer-checked:bg-accent-500"></div>
+                                        <span class="ml-3 text-sm font-medium text-gray-700">启用定时任务</span>
+                                    </label>
+                                </div>
+                                <p class="text-xs text-gray-400">启用后将自动执行采集任务</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">每日采集时间</label>
+                                <input type="time" id="dailyTime" value="02:00" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm">
+                                <p class="text-xs text-gray-400">低频模式每天执行的时间点</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">每个分类采集数量</label>
+                                <input type="number" id="articlesPerCategory" value="15" min="1" max="100" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm">
+                                <p class="text-xs text-gray-400">每次任务每个分类采集的文章数量</p>
+                            </div>
+
+                            <div class="flex gap-3 pt-4">
+                                <button type="button" onclick="saveSchedulerSettings()" class="px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-medium rounded-xl hover:from-accent-600 hover:to-accent-700 active:scale-[0.98] transition-all duration-200">
+                                    保存设置
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 系统偏好 -->
+                    <div id="section-system" class="setting-section hidden bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                        <h3 class="font-display font-semibold text-xl text-gray-900 mb-6">系统偏好</h3>
+
+                        <form class="space-y-6">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">日志级别</label>
+                                <select id="logLevel" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all text-sm">
+                                    <option value="DEBUG">DEBUG - 详细调试</option>
+                                    <option value="INFO">INFO - 正常信息</option>
+                                    <option value="WARNING">WARNING - 警告信息</option>
+                                    <option value="ERROR">ERROR - 仅错误</option>
+                                </select>
+                                <p class="text-xs text-gray-400">控制日志输出的详细程度</p>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-4">
+                                <div class="space-y-1">
+                                    <div class="font-medium text-gray-900">清空缓存</div>
+                                    <div class="text-xs text-gray-500">清空临时文件和缓存数据</div>
+                                </div>
+                                <button type="button" onclick="clearCache()" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-colors">
+                                    清空
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-4">
+                                <div class="space-y-1">
+                                    <div class="font-medium text-gray-900">导出配置</div>
+                                    <div class="text-xs text-gray-500">导出系统配置为JSON文件</div>
+                                </div>
+                                <button type="button" onclick="exportConfig()" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-colors">
+                                    导出
+                                </button>
+                            </div>
+
+                            <div class="flex gap-3 pt-4">
+                                <button type="button" onclick="saveSystemSettings()" class="px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-medium rounded-xl hover:from-accent-600 hover:to-accent-700 active:scale-[0.98] transition-all duration-200">
+                                    保存设置
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="/static/js/settings.js"></script>
+</body>
+</html>

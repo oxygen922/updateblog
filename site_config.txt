@@ -1,0 +1,66 @@
+/**
+ * 网站配置文件
+ * 请根据你的需求修改以下配置
+ */
+
+import { SiteConfig } from '@/types/article';
+
+export const siteConfig: SiteConfig = {
+  // 网站基本信息
+  name: 'Your Website Name',                    // 网站名称
+  description: 'Your website description',      // 网站描述（用于SEO）
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://your-domain.com', // 网站域名（重要！）
+
+  // 导航分类配置（可根据需要修改或增减）
+  categories: [
+    {
+      id: 'category-1',
+      name: 'Category One',
+      slug: 'category-one',
+      icon: '📰',
+      description: 'Description for category one'
+    },
+    {
+      id: 'category-2',
+      name: 'Category Two',
+      slug: 'category-two',
+      icon: '🎯',
+      description: 'Description for category two'
+    },
+    {
+      id: 'category-3',
+      name: 'Category Three',
+      slug: 'category-three',
+      icon: '💡',
+      description: 'Description for category three'
+    },
+    {
+      id: 'category-4',
+      name: 'Category Four',
+      slug: 'category-four',
+      icon: '🚀',
+      description: 'Description for category four'
+    },
+    {
+      id: 'category-5',
+      name: 'Category Five',
+      slug: 'category-five',
+      icon: '⭐',
+      description: 'Description for category five'
+    },
+    {
+      id: 'category-6',
+      name: 'Category Six',
+      slug: 'category-six',
+      icon: '🎨',
+      description: 'Description for category six'
+    },
+    {
+      id: 'category-7',
+      name: 'Category Seven',
+      slug: 'category-seven',
+      icon: '🏆',
+      description: 'Description for category seven'
+    },
+  ],
+};

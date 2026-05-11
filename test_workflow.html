@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>工作流测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .button { background: #22c55e; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .button:hover { background: #16a34a; }
+        .result { margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px; font-family: monospace; white-space: pre-wrap; }
+        .success { background: #dcfce7; color: #166534; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <h1>🧪 工作流功能测试</h1>
+
+    <div class="section">
+        <h2>步骤1：测试API连接</h2>
+        <button class="button" onclick="testConnection()">测试API连接</button>
+        <div id="connectionResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>步骤2：启动工作流</h2>
+        <p>每个分类采集文章数：<input type="number" id="articlesCount" value="1" min="1" max="50"></p>
+        <button class="button" onclick="startWorkflow()">启动工作流</button>
+        <div id="workflowResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>步骤3：跳转到进度页面</h2>
+        <button class="button" onclick="goToProgress()">跳转到进度页面</button>
+        <div id="progressResult" class="result"></div>
+    </div>
+
+    <script>
+        let taskId = null;
+
+        async function testConnection() {
+            const result = document.getElementById('connectionResult');
+            result.className = 'result info';
+            result.textContent = '正在测试API连接...';
+
+            try {
+                const response = await fetch('/api/repositories');
+                const data = await response.json();
+
+                if (response.ok) {
+                    result.className = 'result success';
+                    result.textContent = `✅ API连接正常！\n\n找到 ${data.repositories.length} 个仓库：\n${data.repositories.map(r => r.repo_id).join('\n')}`;
+                } else {
+                    throw new Error(data.detail || 'API返回错误');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = `❌ API连接失败：${error.message}`;
+            }
+        }
+
+        async function startWorkflow() {
+            const result = document.getElementById('workflowResult');
+            const articlesCount = document.getElementById('articlesCount').value;
+
+            result.className = 'result info';
+            result.textContent = `正在启动工作流（每个分类${articlesCount}篇）...`;
+
+            try {
+                const response = await fetch(`/api/repositories/oxygen922/testsitetem/run?articles_per_category=${articlesCount}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    taskId = data.task_id;
+                    result.className = 'result success';
+                    result.textContent = `✅ 工作流启动成功！\n\n任务ID: ${data.task_id}\n仓库: ${data.repo}\n文章数: ${data.articles_per_category}\n消息: ${data.message}\n\n提示：点击下方按钮查看实时进度`;
+                } else {
+                    throw new Error(data.detail || data.message || '启动失败');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = `❌ 工作流启动失败：${error.message}`;
+            }
+        }
+
+        function goToProgress() {
+            const result = document.getElementById('progressResult');
+
+            if (!taskId) {
+                result.className = 'result error';
+                result.textContent = '❌ 请先启动工作流！';
+                return;
+            }
+
+            result.className = 'result info';
+            result.textContent = `正在跳转到进度页面...\n\n任务ID: ${taskId}`;
+
+            setTimeout(() => {
+                window.location.href = `/progress?task_id=${taskId}&repo=${encodeURIComponent('oxygen922/testsitetem')}`;
+            }, 1000);
+        }
+
+        // 页面加载时自动测试连接
+        document.addEventListener('DOMContentLoaded', () => {
+            testConnection();
+        });
+    </script>
+</body>
+</html>

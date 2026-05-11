@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>任务数据测试</title>
+</head>
+<body>
+    <h1>🔍 任务数据测试页面</h1>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc;">
+        <h2>统计数据显示</h2>
+        <p>总任务数: <span id="totalTasks">-</span></p>
+        <p>已完成: <span id="completedTasks">-</span></p>
+        <p>运行中: <span id="runningTasks">-</span></p>
+        <p>失败: <span id="failedTasks">-</span></p>
+    </div>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc;">
+        <h2>API原始数据</h2>
+        <pre id="apiData">加载中...</pre>
+    </div>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc;">
+        <h2>任务列表</h2>
+        <div id="taskList">加载中...</div>
+    </div>
+
+    <script>
+        async function loadTasks() {
+            try {
+                console.log('🚀 开始加载任务数据...');
+
+                const response = await fetch('/api/tasks');
+                console.log('📡 API响应状态:', response.status);
+
+                const data = await response.json();
+                console.log('📦 API返回数据:', data);
+
+                // 显示原始数据
+                document.getElementById('apiData').textContent = JSON.stringify(data, null, 2);
+
+                // 更新统计数据
+                const tasks = data.tasks || [];
+                console.log('✅ 任务数量:', tasks.length);
+
+                const total = tasks.length;
+                const completed = tasks.filter(t => t.status === 'completed').length;
+                const running = tasks.filter(t => t.status === 'running').length;
+                const failed = tasks.filter(t => t.status === 'failed').length;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('runningTasks').textContent = running;
+                document.getElementById('failedTasks').textContent = failed;
+
+                // 显示任务列表
+                let taskHTML = '';
+                tasks.forEach((task, index) => {
+                    taskHTML += `
+                        <div style="margin: 10px 0; padding: 10px; border: 1px solid #eee; background: #f9f9f9;">
+                            <h4>任务 ${index + 1}: ${task.task_id}</h4>
+                            <p>状态: ${task.status}</p>
+                            <p>消息: ${task.message}</p>
+                            ${task.result ? `
+                                <p><strong>结果:</strong></p>
+                                <ul>
+                                    <li>采集: ${task.result.stats?.articles_collected || 0}</li>
+                                    <li>处理: ${task.result.stats?.articles_rewritten || 0}</li>
+                                    <li>推送: ${task.result.stats?.github_pushed || 0}</li>
+                                </ul>
+                            ` : '<p>无结果数据</p>'}
+                        </div>
+                    `;
+                });
+
+                document.getElementById('taskList').innerHTML = taskHTML || '<p>没有任务</p>';
+
+            } catch (error) {
+                console.error('❌ 加载失败:', error);
+                document.getElementById('apiData').textContent = '错误: ' + error.message;
+            }
+        }
+
+        // 页面加载时执行
+        loadTasks();
+    </script>
+</body>
+</html>

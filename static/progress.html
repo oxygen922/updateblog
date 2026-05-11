@@ -1,0 +1,648 @@
+"""
+实时进度展示页面 - 显示工作流执行过程
+"""
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作流执行进度 - AutoBlog Hub</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'accent': {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        /* 自定义动画 */
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* 进度条动画 */
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+
+        .progress-animated {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.15) 50%,
+                transparent 75%,
+                rgba(255, 255, 255, 0.15) 75%,
+                transparent
+            );
+            background-size: 1rem 1rem;
+            animation: progress-stripe 1s linear infinite;
+        }
+
+        @keyframes progress-stripe {
+            0% { background-position: 1rem 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* 加载动画 */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #22c55e;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* 滚动条样式 */
+        .log-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .log-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-600 leading-relaxed antialiased">
+
+    <!-- 头部导航 -->
+    <header class="border-b border-gray-200/50 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-[1400px] mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="/repositories" class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-accent-400 to-accent-600 rounded-xl flex items-center justify-center shadow-lg shadow-accent-500/30">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-xl tracking-tight text-gray-900">工作流执行进度</h1>
+                        </div>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="/repositories" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">仓库</a>
+                    <a href="/tasks" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">任务历史</a>
+                </nav>
+
+                <div id="statusIndicator" class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-accent-50 rounded-full border border-accent-100">
+                    <div class="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs font-medium text-accent-700">工作流运行中</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="max-w-[1400px] mx-auto px-6 py-12">
+
+        <!-- 任务信息卡片 -->
+        <section class="mb-8">
+            <div class="bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl tracking-tight text-gray-900 mb-2">工作流执行状态</h2>
+                        <p id="taskIdDisplay" class="text-sm text-gray-500">等待启动...</p>
+                    </div>
+                    <div id="connectionStatus" class="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl">
+                        <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                        <span class="text-sm text-gray-600">连接中...</span>
+                    </div>
+                </div>
+
+                <!-- 进度条 -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between text-sm mb-2">
+                        <span class="font-medium text-gray-700">执行进度</span>
+                        <span id="progressPercent" class="font-mono text-accent-600 font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                        <div id="progressBar" class="progress-bar bg-gradient-to-r from-accent-400 to-accent-600 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 当前状态 -->
+                <div id="statusMessage" class="p-4 rounded-xl border border-blue-200 bg-blue-50">
+                    <p id="messageText" class="text-sm text-blue-800">等待工作流启动...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 执行步骤 -->
+        <section class="mb-8">
+            <h3 class="font-display font-bold text-xl tracking-tight text-gray-900 mb-4">执行步骤</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="stepsContainer">
+
+                <!-- 步骤1 -->
+                <div id="step1" class="step-card bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2V7a2 2 0 002 2zm2 12h14M5 5a14 14 0 017 28m-14 0h18" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">步骤1: 读取配置</h4>
+                            <p class="text-xs text-gray-500">读取GitHub仓库配置和分类信息</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+                <!-- 步骤2 -->
+                <div id="step2" class="step-card bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" strokejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002 2m-6 9l2 2 4-4" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">步骤2: 映射分类</h4>
+                            <p class="text-xs text-gray-500">将网站分类映射到RSS源</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+                <!-- 步骤3 -->
+                <div id="step3" class="step bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">步骤3: 采集文章</h4>
+                            <p class="text-xs text-gray-500">从RSS源采集文章内容</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+                <!-- 步骤4 -->
+                <div id="step4" class="step-card bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">步骤4: AI改写</h4>
+                            <p class="text-xs text-gray-500">使用AI改写文章内容</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+                <!-- 步骤5 -->
+                <div id="step5" class="step-card bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L12 15.414l-1.757 1.757a1 1 0 01-.707.293l-1.414-1.414A1 1 0 002.828 0L6 14.172V7h2v7.172l4.586 4.586a1 1 0 01.707.293l-1.414 1.414A1 1 0 002.828 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">步骤5: 图片处理</h4>
+                            <p class="text-xs text-gray-500">上传图片到R2存储</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+                <!-- 步骤6 -->
+                <div id="step6" class="step-card bg-white rounded-2xl border border-gray-200/50 p-6 opacity-40">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88 7.903M5 12H4a1 1 0 011-1V5a1 1 0 011-1h12a1 1 0 011 1v5a1 1 0 011-1h3M4 12a4 4 0 014 8v8a1 1 0 001 1h1m5-3v1m1 1H8m1-1v1m1 1h1" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="步骤6: 推送GitHub</h4>
+                            <p class="text-xs text-gray-500">批量推送文章到GitHub仓库</p>
+                        </div>
+                    </div>
+                    <div class="step-status text-sm text-gray-500">等待中</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 实时日志 -->
+        <section>
+            <h3 class="font-display font-bold text-xl tracking-tight text-gray-900 mb-4">实时日志</h3>
+            <div class="bg-gray-900 rounded-2xl p-6 h-96 overflow-hidden">
+                <div id="logOutput" class="log-container h-full overflow-y-auto font-mono text-sm">
+                    <div class="text-green-400">[系统] 等待工作流启动...</div>
+                    <div class="text-gray-500">--</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        let wsConnection = null;
+        let currentTaskId = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从URL获取task_id
+            const urlParams = new URLSearchParams(window.location.search);
+            currentTaskId = urlParams.get('task_id');
+
+            if (currentTaskId) {
+                document.getElementById('taskIdDisplay').textContent = `任务ID: ${currentTaskId}`;
+                connectWebSocket(currentTaskId);
+                startPollingStatus(currentTaskId);
+                startLogStream(currentTaskId); // 启动实时日志流
+            } else {
+                showError('缺少任务ID参数');
+            }
+        });
+
+        // 启动实时日志流
+        function startLogStream(taskId) {
+            console.log('启动实时日志流:', taskId);
+
+            // 使用EventSource连接到SSE端点
+            const logUrl = `/api/logs/${taskId}/stream`;
+            const eventSource = new EventSource(logUrl);
+
+            eventSource.onmessage = (event) => {
+                console.log('收到日志:', event.data);
+                // 解析日志数据
+                try {
+                    const logData = event.data; // 格式: "LEVEL - message"
+
+                    // 提取日志级别和消息
+                    let level = 'INFO';
+                    let message = logData;
+
+                    if (logData.includes(' - ')) {
+                        const parts = logData.split(' - ');
+                        level = parts[0].trim();
+                        message = parts.slice(1).join(' - ');
+                    }
+
+                    // 添加到日志区域
+                    addWorkflowLog(message, level);
+                } catch (e) {
+                    console.error('解析日志失败:', e);
+                }
+            };
+
+            eventSource.onerror = (error) => {
+                console.error('日志流错误:', error);
+                // 不要关闭连接，让EventSource自动重连
+            };
+
+            eventSource.onopen = () => {
+                console.log('日志流连接成功');
+            };
+
+            // 保存eventSource引用以便后续关闭
+            window.logEventSource = eventSource;
+        }
+
+        // 连接WebSocket
+        function connectWebSocket(taskId) {
+            if (wsConnection) {
+                wsConnection.close();
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/${taskId}`;
+
+            console.log('连接WebSocket:', wsUrl);
+            wsConnection = new WebSocket(wsUrl);
+
+            wsConnection.onopen = () => {
+                console.log('WebSocket连接成功');
+                updateConnectionStatus('connected');
+            };
+
+            wsConnection.onmessage = (event) => {
+                console.log('收到WebSocket消息:', event.data);
+                try {
+                    const status = JSON.parse(event.data);
+                    updateUI(status);
+                } catch (e) {
+                    console.error('解析WebSocket消息失败:', e);
+                }
+            };
+
+            wsConnection.onclose = () => {
+                console.log('WebSocket连接关闭');
+                updateConnectionStatus('disconnected');
+
+                // 尝试重连
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    console.log(`尝试重连... (${reconnectAttempts}/${maxReconnectAttempts})`);
+                    setTimeout(() => connectWebSocket(taskId), 3000);
+                } else {
+                    showError('连接已断开，请刷新页面');
+                }
+            };
+
+            wsConnection.onerror = (error) => {
+                console.error('WebSocket错误:', error);
+                updateConnectionStatus('error');
+            };
+        }
+
+        // 更新连接状态
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+
+            if (status === 'connected') {
+                statusEl.className = 'flex items-center gap-2 px-4 py-2 bg-green-50 rounded-xl border border-green-200';
+                statusEl.innerHTML = `
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-green-700">已连接</span>
+                `;
+                reconnectAttempts = 0;
+            } else if (status === 'disconnected') {
+                statusEl.className = 'flex items-center gap-2 px-4 py-2 bg-yellow-50 rounded-xl border border-yellow-200';
+                statusEl.innerHTML = `
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium text-yellow-700">连接断开</span>
+                `;
+            } else if (status === 'error') {
+                statusEl.className = 'flex items-center gap-2 px-4 py-2 bg-red-50 rounded-xl border border-red-200';
+                statusEl.innerHTML = `
+                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-red-700">连接错误</span>
+                `;
+            }
+        }
+
+        // 轮询任务状态
+        function startPollingStatus(taskId) {
+            // 每2秒轮询一次状态
+            const pollInterval = setInterval(() => {
+                fetch(`/api/tasks/${taskId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('轮询状态:', data);
+                        updateUI(data);
+
+                        // 如果完成或失败，停止轮询
+                        if (data.status === 'completed' || data.status === 'failed') {
+                            clearInterval(pollInterval);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('轮询失败:', error);
+                    });
+            }, 2000);
+
+            // 5分钟后停止轮询
+            setTimeout(() => clearInterval(pollInterval), 5 * 60 * 1000);
+        }
+
+        // 更新UI
+        function updateUI(status) {
+            // 更新任务ID
+            if (status.task_id && !currentTaskId) {
+                currentTaskId = status.task_id;
+                document.getElementById('taskIdDisplay').textContent = `任务ID: ${currentTaskId}`;
+            }
+
+            // 更新进度条
+            const progress = status.progress || 0;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressPercent').textContent = `${progress}%`;
+
+            // 添加进度动画
+            if (status.status === 'running') {
+                document.getElementById('progressBar').classList.add('progress-animated');
+            } else {
+                document.getElementById('progressBar').classList.remove('progress-animated');
+            }
+
+            // 更新消息
+            const message = status.message || '暂无消息';
+            document.getElementById('messageText').textContent = message;
+
+            // 更新状态颜色
+            const messageEl = document.getElementById('statusMessage');
+            messageEl.className = 'p-4 rounded-xl border';
+
+            if (status.status === 'running') {
+                messageEl.classList.add('bg-blue-50', 'border-blue-200');
+                document.getElementById('messageText').className = 'text-sm text-blue-800';
+                showStatusIndicator(true);
+            } else if (status.status === 'completed') {
+                messageEl.classList.add('bg-green-50', 'border-green-200');
+                document.getElementById('messageText').className = 'text-sm text-green-800';
+                showStatusIndicator(false);
+                markAllStepsComplete();
+            } else if (status === 'failed') {
+                messageEl.classList.add('bg-red-50', 'border-red-200');
+                document.getElementById('messageText').className = 'text-sm text-red-800';
+                showStatusIndicator(false);
+            } else {
+                messageEl.classList.add('bg-gray-50', 'border-gray-200');
+                document.getElementById('messageText').className = 'text-sm text-gray-700';
+            }
+
+            // 更新步骤状态
+            updateSteps(status);
+
+            // 添加日志
+            if (message) {
+                addLog(`[${status.status.toUpperCase()}] ${message}`, status.status);
+            }
+        }
+
+        // 更新步骤状态
+        function updateSteps(status) {
+            // 根据进度推断当前步骤
+            const progress = status.progress || 0;
+            let currentStep = 1;
+
+            if (progress > 10) currentStep = 2;
+            if (progress > 30) currentStep = 3;
+            if (progress > 60) currentStep = 4;
+            if (progress > 80) currentStep = 5;
+            if (progress > 95) currentStep = 6;
+
+            // 更新步骤卡片
+            for (let i = 1; i <= 6; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                const statusEl = stepEl.querySelector('.step-status');
+
+                stepEl.classList.remove('opacity-40');
+
+                if (i < currentStep) {
+                    // 已完成的步骤
+                    statusEl.innerHTML = '<span class="text-green-600">✅ 已完成</span>';
+                    stepEl.classList.add('border-green-200', 'bg-green-50/50');
+                } else if (i === currentStep) {
+                    // 当前步骤
+                    statusEl.innerHTML = '<span class="text-accent-600 animate-pulse">🔄 进行中</span>';
+                    stepEl.classList.add('border-accent-300', 'bg-accent-50/50');
+                } else {
+                    // 未开始的步骤
+                    statusEl.innerHTML = '<span class="text-gray-500">等待中</span>';
+                }
+            }
+        }
+
+        // 标记所有步骤完成
+        function markAllStepsComplete() {
+            for (let i = 1; i <= 6; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                const statusEl = stepEl.querySelector('.step-status');
+                statusEl.innerHTML = '<span class="text-green-600">✅ 已完成</span>';
+                stepEl.classList.add('border-green-200', 'bg-green-50/50');
+            }
+        }
+
+        // 显示/隐藏状态指示器
+        function showStatusIndicator(show) {
+            const indicator = document.getElementById('statusIndicator');
+            if (show) {
+                indicator.classList.remove('hidden');
+            } else {
+                indicator.classList.add('hidden');
+            }
+        }
+
+        // 添加日志
+        function addLog(message, level = 'info') {
+            const logOutput = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+
+            const entry = document.createElement('div');
+            entry.className = `mb-1 font-mono text-xs`;
+
+            // 根据级别设置颜色
+            if (level === 'running') {
+                entry.className += ' text-blue-400';
+            } else if (level === 'completed') {
+                entry.className += ' text-green-400';
+            } else if (level === 'failed') {
+                entry.className += ' text-red-400';
+            } else {
+                entry.className += ' text-gray-400';
+            }
+
+            entry.innerHTML = `<span class="text-gray-500">[${timestamp}]</span> ${message}`;
+            logOutput.appendChild(entry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+
+            // 限制日志条数
+            while (logOutput.children.length > 100) {
+                logOutput.removeChild(logOutput.firstChild);
+            }
+        }
+
+        // 添加工作流日志（新的专用函数）
+        function addWorkflowLog(message, level = 'INFO') {
+            const logOutput = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+
+            const entry = document.createElement('div');
+            entry.className = `mb-2 font-mono text-sm p-2 rounded border-l-4`;
+
+            // 根据日志级别设置样式
+            switch (level) {
+                case 'SUCCESS':
+                    entry.className += ' border-green-500 bg-green-50 text-green-800';
+                    break;
+                case 'ERROR':
+                    entry.className += ' border-red-500 bg-red-50 text-red-800';
+                    break;
+                case 'WARNING':
+                    entry.className += ' border-yellow-500 bg-yellow-50 text-yellow-800';
+                    break;
+                case 'INFO':
+                default:
+                    entry.className += ' border-blue-500 bg-blue-50 text-blue-800';
+                    break;
+            }
+
+            // 处理多行消息
+            const formattedMessage = message.replace(/\n/g, '<br>');
+            entry.innerHTML = `<span class="font-bold text-gray-600">[${timestamp}]</span> ${formattedMessage}`;
+            logOutput.appendChild(entry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+
+            // 限制日志条数
+            while (logOutput.children.length > 200) {
+                logOutput.removeChild(logOutput.firstChild);
+            }
+        }
+
+        // 显示错误
+        function showError(message) {
+            document.getElementById('statusMessage').className = 'p-4 rounded-xl border border-red-200 bg-red-50';
+            document.getElementById('messageText').className = 'text-sm text-red-800';
+            document.getElementById('messageText').textContent = message;
+        }
+
+        // 页面卸载时关闭WebSocket和EventSource
+        window.addEventListener('beforeunload', () => {
+            if (wsConnection) {
+                wsConnection.close();
+            }
+            if (window.logEventSource) {
+                window.logEventSource.close();
+            }
+        });
+    </script>
+</body>
+</html>

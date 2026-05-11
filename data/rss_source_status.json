@@ -1,0 +1,366 @@
+{
+  "oxygen922/testsitetem": {
+    "https://www.gsmarena.com/rss-reviews.php": {
+      "url": "https://www.gsmarena.com/rss-reviews.php",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343254.1321526,
+      "last_success": null,
+      "last_failure": 1778343254.1321526,
+      "error_message": "HTTP 404"
+    },
+    "https://www.gsmarena.com/rss-news.php": {
+      "url": "https://www.gsmarena.com/rss-news.php",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343259.3853464,
+      "last_success": null,
+      "last_failure": 1778343259.3853464,
+      "error_message": "HTTP 404"
+    },
+    "https://www.androidauthority.com/feed/": {
+      "url": "https://www.androidauthority.com/feed/",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343262.351534,
+      "last_success": null,
+      "last_failure": 1778343262.351534,
+      "error_message": "HTTP 403"
+    },
+    "https://www.androidpolice.com/feed/": {
+      "url": "https://www.androidpolice.com/feed/",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343263.991278,
+      "last_success": null,
+      "last_failure": 1778343263.991278,
+      "error_message": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+    },
+    "https://www.phonearena.com/feed": {
+      "url": "https://www.phonearena.com/feed",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343266.347771,
+      "last_success": null,
+      "last_failure": 1778343266.347771,
+      "error_message": "HTTP 403"
+    },
+    "https://9to5google.com/feed/": {
+      "url": "https://9to5google.com/feed/",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 0,
+      "last_check": 1778343268.190586,
+      "last_success": 1778343268.190586,
+      "last_failure": null,
+      "error_message": null
+    },
+    "https://www.anandtech.com/rss/": {
+      "url": "https://www.anandtech.com/rss/",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343272.6740444,
+      "last_success": null,
+      "last_failure": 1778343272.6740444,
+      "error_message": "无可用文章"
+    },
+    "https://www.tomshardware.com/feeds/rss": {
+      "url": "https://www.tomshardware.com/feeds/rss",
+      "status": "unknown",
+      "success_count": 0,
+      "failure_count": 1,
+      "last_check": 1778343275.6564946,
+      "last_success": null,
+      "last_failure": 1778343275.6564946,
+      "error_message": "HTTP 403"
+    },
+    "https://www.pcgamer.com/rss": {
+      "url": "https://www.pcgamer.com/rss",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 0,
+      "last_check": 1778343359.9682627,
+      "last_success": 1778343359.9682627,
+      "last_failure": null,
+      "error_message": null
+    },
+    "https://techcrunch.com/feed/": {
+      "url": "https://techcrunch.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343454.6908457,
+      "last_success": null,
+      "last_failure": 1778343454.6908457,
+      "error_message": "无可用文章"
+    },
+    "https://techcrunch.com/category/artificial-intelligence/feed/": {
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343449.103056,
+      "last_success": null,
+      "last_failure": 1778343449.103056,
+      "error_message": "无可用文章"
+    },
+    "https://techcrunch.com/category/startups/feed/": {
+      "url": "https://techcrunch.com/category/startups/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343445.2786996,
+      "last_success": null,
+      "last_failure": 1778343445.2786996,
+      "error_message": "无可用文章"
+    },
+    "https://artificialintelligence-news.com/feed/": {
+      "url": "https://artificialintelligence-news.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343444.7770014,
+      "last_success": null,
+      "last_failure": 1778343444.7770014,
+      "error_message": "无可用文章"
+    },
+    "https://venturebeat.com/ai/feed/": {
+      "url": "https://venturebeat.com/ai/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343448.291589,
+      "last_success": null,
+      "last_failure": 1778343448.291589,
+      "error_message": "HTTP 404"
+    },
+    "https://www.technologyreview.com/feed/": {
+      "url": "https://www.technologyreview.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343445.790828,
+      "last_success": null,
+      "last_failure": 1778343445.790828,
+      "error_message": "无可用文章"
+    },
+    "https://www.techspot.com/rss.xml": {
+      "url": "https://www.techspot.com/rss.xml",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 8,
+      "last_check": 1778343661.7356322,
+      "last_success": null,
+      "last_failure": 1778343661.7356322,
+      "error_message": "HTTP 403"
+    },
+    "https://www.zdnet.com/news/rss.xml": {
+      "url": "https://www.zdnet.com/news/rss.xml",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343459.3444638,
+      "last_success": null,
+      "last_failure": 1778343459.3444638,
+      "error_message": "无可用文章"
+    },
+    "https://www.cnet.com/rss/news/": {
+      "url": "https://www.cnet.com/rss/news/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343447.1320474,
+      "last_success": null,
+      "last_failure": 1778343447.1320474,
+      "error_message": "无可用文章"
+    },
+    "https://www.reddit.com/r/technology/.rss": {
+      "url": "https://www.reddit.com/r/technology/.rss",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 3,
+      "last_check": 1778343641.4158146,
+      "last_success": null,
+      "last_failure": 1778343641.4158146,
+      "error_message": "('Connection aborted.', ConnectionResetError(10054, '远程主机强迫关闭了一个现有的连接。', None, 10054, None))"
+    },
+    "https://news.ycombinator.com/rss": {
+      "url": "https://news.ycombinator.com/rss",
+      "status": "timeout",
+      "success_count": 0,
+      "failure_count": 3,
+      "last_check": 1778343656.4400723,
+      "last_success": null,
+      "last_failure": 1778343656.4400723,
+      "error_message": "Request timeout"
+    },
+    "https://www.theverge.com/rss/index.xml": {
+      "url": "https://www.theverge.com/rss/index.xml",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343617.359389,
+      "last_success": null,
+      "last_failure": 1778343617.359389,
+      "error_message": "HTTP 403"
+    },
+    "https://arstechnica.com/feed/": {
+      "url": "https://arstechnica.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343630.9418497,
+      "last_success": null,
+      "last_failure": 1778343630.9418497,
+      "error_message": "无可用文章"
+    },
+    "https://www.wired.com/feed/rss": {
+      "url": "https://www.wired.com/feed/rss",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343632.374499,
+      "last_success": null,
+      "last_failure": 1778343632.374499,
+      "error_message": "无可用文章"
+    },
+    "https://www.wired.com/feed/rss/category/science": {
+      "url": "https://www.wired.com/feed/rss/category/science",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343610.8172529,
+      "last_success": null,
+      "last_failure": 1778343610.8172529,
+      "error_message": "HTTP 404"
+    },
+    "https://www.engadget.com/rss.xml": {
+      "url": "https://www.engadget.com/rss.xml",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343608.242601,
+      "last_success": null,
+      "last_failure": 1778343608.242601,
+      "error_message": "无可用文章"
+    },
+    "https://gizmodo.com/rss": {
+      "url": "https://gizmodo.com/rss",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343634.6794329,
+      "last_success": null,
+      "last_failure": 1778343634.6794329,
+      "error_message": "HTTP 403"
+    },
+    "https://www.techradar.com/rss/news": {
+      "url": "https://www.techradar.com/rss/news",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343607.7417786,
+      "last_success": null,
+      "last_failure": 1778343607.7417786,
+      "error_message": "HTTP 403"
+    },
+    "https://mashable.com/tech/rss": {
+      "url": "https://mashable.com/tech/rss",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343609.0578933,
+      "last_success": null,
+      "last_failure": 1778343609.0578933,
+      "error_message": "HTTP 404"
+    },
+    "https://www.nextblock.io/rss": {
+      "url": "https://www.nextblock.io/rss",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343618.2913296,
+      "last_success": null,
+      "last_failure": 1778343618.2913296,
+      "error_message": "HTTPSConnectionPool(host='www.nextblock.io', port=443): Max retries exceeded with url: /rss (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))"
+    },
+    "https://www.geekwire.com/feed/": {
+      "url": "https://www.geekwire.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343636.316035,
+      "last_success": null,
+      "last_failure": 1778343636.316035,
+      "error_message": "HTTP 403"
+    },
+    "https://siliconangle.com/feed/": {
+      "url": "https://siliconangle.com/feed/",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 5,
+      "last_check": 1778343616.8153481,
+      "last_success": null,
+      "last_failure": 1778343616.8153481,
+      "error_message": "无可用文章"
+    },
+    "https://rss.slashdot.org/Slashdot/slashdot": {
+      "url": "https://rss.slashdot.org/Slashdot/slashdot",
+      "status": "unavailable",
+      "success_count": 0,
+      "failure_count": 3,
+      "last_check": 1778343662.957387,
+      "last_success": null,
+      "last_failure": 1778343662.957387,
+      "error_message": "无可用文章"
+    }
+  },
+  "test": {
+    "https://www.gsmarena.com/rss-reviews.php": {
+      "url": "https://www.gsmarena.com/rss-reviews.php",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 1,
+      "last_check": 1778346960.6415832,
+      "last_success": 1778346960.6415832,
+      "last_failure": 1778346923.8111572,
+      "error_message": null
+    },
+    "https://www.androidauthority.com/feed/": {
+      "url": "https://www.androidauthority.com/feed/",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 1,
+      "last_check": 1778346997.5491884,
+      "last_success": 1778346997.5491884,
+      "last_failure": 1778346962.898451,
+      "error_message": null
+    },
+    "https://www.theverge.com/rss/index.xml": {
+      "url": "https://www.theverge.com/rss/index.xml",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 1,
+      "last_check": 1778347032.6298811,
+      "last_success": 1778347032.6298811,
+      "last_failure": 1778346998.1295617,
+      "error_message": null
+    },
+    "https://www.phonearena.com/feed": {
+      "url": "https://www.phonearena.com/feed",
+      "status": "available",
+      "success_count": 1,
+      "failure_count": 1,
+      "last_check": 1778347070.735776,
+      "last_success": 1778347070.735776,
+      "last_failure": 1778347035.1847513,
+      "error_message": null
+    }
+  }
+}

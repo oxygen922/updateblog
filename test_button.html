@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试按钮</title>
+</head>
+<body>
+    <h1>按钮测试</h1>
+    <button onclick="testAlert()">测试按钮</button>
+    <button onclick="testAPI()">测试API</button>
+
+    <script>
+        function testAlert() {
+            alert('按钮点击正常！');
+            console.log('按钮点击测试成功');
+        }
+
+        async function testAPI() {
+            try {
+                console.log('开始测试API...');
+                const response = await fetch('/api/repositories');
+                console.log('API响应:', response);
+                const data = await response.json();
+                console.log('API数据:', data);
+                alert('API测试成功！查看控制台获取详细信息');
+            } catch (error) {
+                console.error('API测试失败:', error);
+                alert('API测试失败: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>快速测试</title>
+</head>
+<body>
+    <h1>🚀 快速功能测试</h1>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px;">
+        <h2>步骤1：测试工作流启动</h2>
+        <button onclick="testWorkflow()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">
+            🚀 启动工作流测试
+        </button>
+        <div id="result" style="margin-top: 10px; padding: 10px; background: #f5f5f5;">
+            等待测试...
+        </div>
+    </div>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px;">
+        <h2>步骤2：访问进度页面</h2>
+        <p>测试成功后，手动访问以下链接查看进度：</p>
+        <a href="/progress?task_id=demo-123" style="padding: 10px 20px; background: #22c55e; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">
+            查看进度页面示例
+        </a>
+    </div>
+
+    <div style="margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px;">
+        <h2>📊 测试结果记录</h2>
+        <div id="log" style="background: #f9f9f9; padding: 10px; font-family: monospace; white-space: pre-wrap;">
+            等待操作...
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            document.getElementById('log').textContent += `[${timestamp}] ${message}\n`;
+            console.log(message);
+        }
+
+        async function testWorkflow() {
+            log('🚀 开始测试工作流启动...');
+            document.getElementById('result').innerHTML = '正在启动工作流...';
+
+            try {
+                const response = await fetch('/api/repositories/oxygen922/testsitetem/run?articles_per_category=1', {
+                    method: 'POST'
+                });
+
+                log('📡 API响应状态: ' + response.status);
+
+                const data = await response.json();
+                log('📦 API返回数据: ' + JSON.stringify(data, null, 2));
+
+                if (response.ok && data.success) {
+                    log('✅ 工作流启动成功！');
+                    log('📝 任务ID: ' + data.task_id);
+                    log('📦 仓库: ' + data.repo);
+
+                    const progressUrl = `/progress?task_id=${data.task_id}`;
+                    log('🔗 进度页面URL: ' + progressUrl);
+
+                    document.getElementById('result').innerHTML = `
+                        <strong>✅ 成功！</strong><br><br>
+                        任务ID: ${data.task_id}<br>
+                        仓库: ${data.repo}<br><br>
+                        <a href="${progressUrl}" style="color: blue; text-decoration: underline;">
+                            👉 点击这里查看实时进度
+                        </a>
+                    `;
+
+                    log('✅ 测试完成！可以访问进度页面了。');
+                } else {
+                    throw new Error(data.detail || data.message);
+                }
+
+            } catch (error) {
+                log('❌ 错误: ' + error.message);
+                document.getElementById('result').innerHTML = `<strong>❌ 失败</strong><br>${error.message}`;
+            }
+        }
+
+        log('✅ 页面加载完成');
+        log('💡 提示：点击"启动工作流测试"按钮开始测试');
+    </script>
+</body>
+</html>

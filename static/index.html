@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoBlog Hub | 仓库自动化管理</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Cabinet Grotesk', 'sans-serif'],
+                        'body': ['Outfit', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'accent': {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-50 font-body text-gray-600 leading-relaxed antialiased">
+
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 via-gray-50 to-emerald-50 opacity-50"></div>
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.03) 1px, transparent 0); background-size: 48px 48px;"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="relative z-10 min-h-screen">
+
+        <!-- 头部导航 -->
+        <header class="border-b border-gray-200/50 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-[1400px] mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-accent-400 to-accent-600 rounded-xl flex items-center justify-center shadow-lg shadow-accent-500/30">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-bold text-xl tracking-tight text-gray-900">AutoBlog Hub</h1>
+                            <p class="text-sm text-gray-500">仓库自动化管理系统</p>
+                        </div>
+                    </div>
+
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a href="/" class="text-sm font-medium text-gray-900 hover:text-accent-600 transition-colors">概览</a>
+                        <a href="/repositories" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">仓库</a>
+                        <a href="/tasks" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">任务</a>
+                        <a href="/settings" class="text-sm font-medium text-gray-500 hover:text-accent-600 transition-colors">设置</a>
+                    </nav>
+
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-accent-50 rounded-full border border-accent-100">
+                            <div class="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></div>
+                            <span class="text-xs font-medium text-accent-700">系统运行中</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="max-w-[1400px] mx-auto px-6 py-12">
+
+            <!-- 统计卡片区域 (Bento Grid) -->
+            <section class="mb-12 animate-fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                    <!-- 卡片1: 管理仓库 -->
+                    <div class="group relative bg-white rounded-[2.5rem] p-8 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-15px_rgba(34,197,94,0.1)] transition-all duration-300 hover:-translate-y-1">
+                        <div class="absolute top-8 right-8 w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                        </div>
+                        <div class="font-mono text-5xl font-bold text-gray-900 tracking-tighter mb-2" id="totalRepos">0</div>
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wide">管理仓库</div>
+                    </div>
+
+                    <!-- 卡片2: 运行中 -->
+                    <div class="group relative bg-white rounded-[2.5rem] p-8 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-15px_rgba(34,197,94,0.1)] transition-all duration-300 hover:-translate-y-1">
+                        <div class="absolute top-8 right-8 w-16 h-16 bg-gradient-to-br from-accent-400 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/30 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="font-mono text-5xl font-bold text-gray-900 tracking-tighter mb-2" id="runningRepos">0</div>
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wide">运行中</div>
+                    </div>
+
+                    <!-- 卡片3: 已采集 -->
+                    <div class="group relative bg-white rounded-[2.5rem] p-8 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-15px_rgba(34,197,94,0.1)] transition-all duration-300 hover:-translate-y-1">
+                        <div class="absolute top-8 right-8 w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <div class="font-mono text-5xl font-bold text-gray-900 tracking-tighter mb-2" id="totalArticles">0</div>
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wide">已采集文章</div>
+                    </div>
+
+                    <!-- 卡片4: 空闲 -->
+                    <div class="group relative bg-white rounded-[2.5rem] p-8 border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-15px_rgba(34,197,94,0.1)] transition-all duration-300 hover:-translate-y-1">
+                        <div class="absolute top-8 right-8 w-16 h-16 bg-gradient-to-br from-gray-400 to-gray-600 rounded-2xl flex items-center justify-center shadow-lg shadow-gray-500/30 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="font-mono text-5xl font-bold text-gray-900 tracking-tighter mb-2" id="idleRepos">0</div>
+                        <div class="text-sm font-medium text-gray-500 uppercase tracking-wide">空闲中</div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 分割布局：左侧列表，右侧添加表单 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <!-- 左侧：仓库列表 (占2列) -->
+                <div class="lg:col-span-2 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h2 class="font-display font-bold text-2xl tracking-tight text-gray-900">仓库列表</h2>
+                                <p class="text-sm text-gray-500 mt-1">管理所有自动化采集仓库</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" placeholder="搜索仓库..." class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all">
+                            </div>
+                        </div>
+
+                        <div id="repositoryList" class="space-y-4">
+                            <div class="text-center py-16">
+                                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-500 font-medium">暂无仓库</p>
+                                <p class="text-sm text-gray-400 mt-1">在右侧添加第一个仓库开始使用</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：添加仓库表单 (占1列) -->
+                <div class="lg:col-span-1 animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8 sticky top-28">
+                        <div class="mb-8">
+                            <h2 class="font-display font-bold text-2xl tracking-tight text-gray-900">添加新仓库</h2>
+                            <p class="text-sm text-gray-500 mt-1">配置GitHub自动化采集</p>
+                        </div>
+
+                        <form id="configForm" class="space-y-5">
+
+                            <!-- GitHub Token -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">GitHub Token</label>
+                                <input type="password" id="githubToken" required
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm"
+                                    placeholder="ghp_xxxxxxxxxxxx">
+                                <p class="text-xs text-gray-400">需要repo权限</p>
+                            </div>
+
+                            <!-- 仓库地址 -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">仓库地址</label>
+                                <input type="text" id="githubRepo" required
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm"
+                                    placeholder="owner/repo">
+                                <p class="text-xs text-gray-400">格式: owner/repo</p>
+                            </div>
+
+                            <!-- 邮箱地址 -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">邮箱地址</label>
+                                <input type="email" id="githubEmail" required
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all text-sm"
+                                    placeholder="your-email@example.com">
+                            </div>
+
+                            <!-- 分支名称 -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">分支名称</label>
+                                <input type="text" id="githubBranch" placeholder="留空自动获取"
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-500/20 focus:border-accent-500 transition-all font-mono text-sm">
+                                <p class="text-xs text-gray-400">留空则自动获取默认分支</p>
+                            </div>
+
+                            <!-- 验证按钮 -->
+                            <div class="pt-2">
+                                <button type="button" onclick="validateConfig()"
+                                    class="w-full px-6 py-3 bg-gray-900 text-white font-medium rounded-xl hover:bg-gray-800 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                    验证配置
+                                </button>
+                                <div id="validationStatus" class="text-center text-sm text-gray-500 mt-2"></div>
+                            </div>
+
+                            <!-- 网站信息展示 -->
+                            <div id="siteInfo" class="hidden p-4 bg-accent-50 rounded-xl border border-accent-100">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <div class="w-8 h-8 bg-accent-500 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="font-semibold text-accent-900">验证成功</h3>
+                                </div>
+                                <div id="siteInfoContent" class="text-sm text-accent-700 space-y-1"></div>
+                            </div>
+
+                            <!-- 频率选择 -->
+                            <div id="frequencySection" class="hidden space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-sm font-medium text-gray-700">采集频率</label>
+                                    <span class="text-xs text-accent-600 bg-accent-50 px-2 py-1 rounded-full font-medium">智能推荐</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="frequency" value="high" class="hidden peer">
+                                        <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-red-500 peer-checked:bg-red-50 transition-all hover:border-red-300">
+                                            <div class="text-center">
+                                                <div class="text-2xl mb-2">🔥</div>
+                                                <div class="font-semibold text-gray-900 text-sm">高频</div>
+                                                <div class="text-xs text-gray-500 mt-1">每日60篇</div>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="frequency" value="medium" class="hidden peer" checked>
+                                        <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-accent-500 peer-checked:bg-accent-50 transition-all hover:border-accent-300">
+                                            <div class="text-center">
+                                                <div class="text-2xl mb-2">⚡</div>
+                                                <div class="font-semibold text-gray-900 text-sm">中频</div>
+                                                <div class="text-xs text-gray-500 mt-1">每日30篇</div>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="frequency" value="low" class="hidden peer">
+                                        <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-green-500 peer-checked:bg-green-50 transition-all hover:border-green-300">
+                                            <div class="text-center">
+                                                <div class="text-2xl mb-2">🌱</div>
+                                                <div class="font-semibold text-gray-900 text-sm">低频</div>
+                                                <div class="text-xs text-gray-500 mt-1">每日15篇</div>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="frequency" value="manual" class="hidden peer">
+                                        <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-500 peer-checked:bg-purple-50 transition-all hover:border-purple-300">
+                                            <div class="text-center">
+                                                <div class="text-2xl mb-2">🎯</div>
+                                                <div class="font-semibold text-gray-900 text-sm">手动</div>
+                                                <div class="text-xs text-gray-500 mt-1">按需采集</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-xl text-xs text-yellow-800">
+                                    <div class="flex items-start gap-2">
+                                        <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>达到2000篇后自动降频到低频模式</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 启用按钮 -->
+                            <div class="pt-2">
+                                <button type="button" onclick="enableAutoCollection()" id="autoCollectionBtn"
+                                    class="w-full px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-medium rounded-xl hover:from-accent-600 hover:to-accent-700 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-accent-500/30">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    启用自动采集
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 任务区域 (隐藏) -->
+            <div id="taskSection" class="hidden mt-12 animate-slide-up">
+                <div class="bg-white rounded-[2.5rem] border border-gray-200/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] p-8">
+                    <h2 class="font-display font-bold text-2xl tracking-tight text-gray-900 mb-6">执行任务</h2>
+                    <div id="taskInfo" class="mb-6"></div>
+
+                    <div id="statusMessage" class="p-4 rounded-xl mb-6 bg-gray-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-medium text-gray-700">进度</span>
+                            <span id="progressText" class="text-sm font-mono text-gray-600">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progressBar" class="bg-accent-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p id="messageText" class="text-sm text-gray-600 mt-3">等待任务...</p>
+                    </div>
+
+                    <div class="bg-gray-900 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">日志输出</span>
+                            <button onclick="clearLogs()" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">清除</button>
+                        </div>
+                        <div id="logOutput" class="font-mono text-xs text-gray-300 space-y-1 max-h-48 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

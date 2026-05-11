@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试清理API</title>
+</head>
+<body>
+    <h1>测试清理执行记录API</h1>
+    <button onclick="testClear()">点击清理所有执行记录</button>
+    <div id="result"></div>
+
+    <script>
+        async function testClear() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>正在测试...</p>';
+
+            try {
+                // 测试清理API
+                const response = await fetch('/api/hierarchy/execution-records/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                resultDiv.innerHTML = `
+                    <h3>测试结果</h3>
+                    <p>Status Code: ${response.status}</p>
+                    <p>Status Text: ${response.statusText}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h3>测试失败</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

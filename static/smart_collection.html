@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能采集器V3 - Deep Lookup + DeepSeek AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .progress-item.error {
+            border-left-color: #dc3545;
+        }
+
+        .progress-item.success {
+            border-left-color: #28a745;
+        }
+
+        .progress-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .progress-item-content {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .article-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .article-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .article-item-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .article-item-summary {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .article-item a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .article-item a:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 智能采集器V3</h1>
+            <p>Deep Lookup + DeepSeek AI - 自然语言查询批量采集文章</p>
+        </div>
+
+        <!-- 采集表单 -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('niche')">按领域采集</button>
+                <button class="tab" onclick="switchTab('custom')">自定义查询</button>
+            </div>
+
+            <!-- 按领域采集 -->
+            <div id="niche-content" class="tab-content active">
+                <h2>按领域采集</h2>
+                <form id="niche-form" onsubmit="startNicheCollection(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="niche">领域关键词</label>
+                            <input type="text" id="niche" name="niche"
+                                   placeholder="例如：AI医疗、跨境电商、金融科技"
+                                   value="AI医疗" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="language">语言</label>
+                            <select id="language" name="language">
+                                <option value="中文">中文</option>
+                                <option value="英文">英文</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="days_back">回溯天数</label>
+                            <input type="number" id="days_back" name="days_back"
+                                   value="7" min="1" max="30" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="max_articles">最大文章数</label>
+                            <input type="number" id="max_articles" name="max_articles"
+                                   value="20" min="1" max="100" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="niche-btn">
+                        <span class="btn-text">🚀 开始采集</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 自定义查询 -->
+            <div id="custom-content" class="tab-content">
+                <h2>自定义查询</h2>
+                <form id="custom-form" onsubmit="startCustomCollection(event)">
+                    <div class="form-group">
+                        <label for="query">自然语言查询</label>
+                        <textarea id="query" name="query" rows="4"
+                                  placeholder="例如：Find all news articles about AI healthcare published in the last 7 days"
+                                  required>Find all news articles about AI healthcare published in the last 7 days</textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="max_wait">最长等待时间（秒）</label>
+                            <input type="number" id="max_wait" name="max_wait"
+                                   value="300" min="60" max="600" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="preview_only">
+                                <input type="checkbox" id="preview_only" name="preview_only" checked>
+                                只获取预览（更快）
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="custom-btn">
+                        <span class="btn-text">🔍 开始查询</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 进度显示 -->
+        <div class="card progress-section" id="progress-section">
+            <h2>📊 采集进度</h2>
+            <div id="progress-items"></div>
+        </div>
+
+        <!-- 结果显示 -->
+        <div class="card results-section" id="results-section">
+            <h2>✨ 采集结果 <span class="badge" id="articles-count">0</span></h2>
+            <div id="articles-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket连接
+        const ws = new WebSocket(`ws://${window.location.host}/ws/collection`);
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            console.log('收到消息:', data);
+
+            if (data.type === 'collection_progress') {
+                updateProgress(data);
+            }
+        };
+
+        ws.onopen = () => {
+            console.log('WebSocket已连接');
+        };
+
+        ws.onerror = (error) => {
+            console.error('WebSocket错误:', error);
+        };
+
+        // 切换标签
+        function switchTab(tabName) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 取消所有标签的激活状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 激活当前标签
+            document.getElementById(`${tabName}-content`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 按领域采集
+        async function startNicheCollection(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            const btn = document.getElementById('niche-btn');
+            setButtonLoading(btn, true, '⏳ 正在创建任务...');
+
+            try {
+                const response = await fetch('/api/collection/collect/niche', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    setButtonLoading(btn, false, '✅ 任务已创建');
+
+                    // 显示进度区域
+                    document.getElementById('progress-section').classList.add('active');
+                    addProgressItem(result.task_id, '✅ 任务已创建', '正在后台执行...', 'info');
+
+                    // 开始轮询任务状态
+                    pollTaskStatus(result.task_id);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('采集失败:', error);
+                setButtonLoading(btn, false, '🚀 开始采集');
+                alert('❌ 采集失败：' + error.message);
+            }
+        }
+
+        // 自定义查询采集
+        async function startCustomCollection(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            // 处理checkbox
+            data.preview_only = document.getElementById('preview_only').checked;
+
+            const btn = document.getElementById('custom-btn');
+            setButtonLoading(btn, true, '⏳ 正在创建任务...');
+
+            try {
+                const response = await fetch('/api/collection/collect/custom', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    setButtonLoading(btn, false, '✅ 任务已创建');
+
+                    // 显示进度区域
+                    document.getElementById('progress-section').classList.add('active');
+                    addProgressItem(result.task_id, '✅ 任务已创建', '正在后台执行...', 'info');
+
+                    // 开始轮询任务状态
+                    pollTaskStatus(result.task_id);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('采集失败:', error);
+                setButtonLoading(btn, false, '🔍 开始查询');
+                alert('❌ 查询失败：' + error.message);
+            }
+        }
+
+        // 轮询任务状态
+        async function pollTaskStatus(taskId) {
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/collection/tasks/${taskId}`);
+                    const task = await response.json();
+
+                    // 更新进度
+                    if (task.status === 'running') {
+                        updateProgressItem(taskId, '🔄 正在采集中...', '请稍候，这可能需要几分钟时间...', 'info');
+                    } else if (task.status === 'completed') {
+                        clearInterval(pollInterval);
+
+                        // 显示结果
+                        const articles = task.result.articles;
+                        displayResults(articles);
+
+                        updateProgressItem(taskId, '✅ 采集完成！', `成功采集到 ${articles.length} 篇文章`, 'success');
+                    } else if (task.status === 'failed') {
+                        clearInterval(pollInterval);
+                        updateProgressItem(taskId, '❌ 采集失败', task.error || '未知错误', 'error');
+                    }
+                } catch (error) {
+                    console.error('获取任务状态失败:', error);
+                    clearInterval(pollInterval);
+                }
+            }, 3000); // 每3秒轮询一次
+        }
+
+        // 更新进度
+        function updateProgress(data) {
+            addProgressItem(data.task_id, data.message, '', 'info');
+
+            if (data.data && data.data.status === 'completed') {
+                displayResults(data.data.articles);
+            }
+        }
+
+        // 添加进度项
+        function addProgressItem(taskId, title, content, type = 'info') {
+            const container = document.getElementById('progress-items');
+
+            const item = document.createElement('div');
+            item.className = `progress-item ${type}`;
+            item.id = `progress-${taskId}`;
+
+            item.innerHTML = `
+                <div class="progress-item-title">${title}</div>
+                <div class="progress-item-content">${content}</div>
+            `;
+
+            container.appendChild(item);
+        }
+
+        // 更新进度项
+        function updateProgressItem(taskId, title, content, type = 'info') {
+            const existingItem = document.getElementById(`progress-${taskId}`);
+
+            if (existingItem) {
+                existingItem.className = `progress-item ${type}`;
+                existingItem.innerHTML = `
+                    <div class="progress-item-title">${title}</div>
+                    <div class="progress-item-content">${content}</div>
+                `;
+            }
+        }
+
+        // 显示结果
+        function displayResults(articles) {
+            const resultsSection = document.getElementById('results-section');
+            const articlesList = document.getElementById('articles-list');
+            const articlesCount = document.getElementById('articles-count');
+
+            // 清空之前的结果
+            articlesList.innerHTML = '';
+
+            // 更新文章数量
+            articlesCount.textContent = articles.length;
+
+            // 显示每个文章
+            articles.forEach((article, index) => {
+                const item = document.createElement('div');
+                item.className = 'article-item';
+
+                item.innerHTML = `
+                    <h3>${index + 1}. ${article.title}</h3>
+                    <div class="article-item-meta">
+                        <span>📅 ${article.published_date || '未知日期'}</span>
+                        <span>🏢 ${article.source || '未知来源'}</span>
+                        <span>🔗 <a href="${article.url}" target="_blank">查看原文</a></span>
+                    </div>
+                    <div class="article-item-summary">
+                        ${article.summary ? article.summary.substring(0, 200) + '...' : '暂无摘要'}
+                    </div>
+                `;
+
+                articlesList.appendChild(item);
+            });
+
+            resultsSection.classList.add('active');
+        }
+
+        // 设置按钮加载状态
+        function setButtonLoading(btn, loading, text) {
+            btn.disabled = loading;
+            if (loading) {
+                btn.innerHTML = `<span class="spinner"></span> <span class="btn-text">${text}</span>`;
+            } else {
+                btn.innerHTML = `<span class="btn-text">${text}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

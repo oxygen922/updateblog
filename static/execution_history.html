@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>执行记录 - AutoBlog Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-6">📋 执行记录</h1>
+
+        <!-- 统计数据 -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="text-2xl font-bold text-blue-600" id="totalExecutions">0</div>
+                <div class="text-sm text-gray-500">总执行次数</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="text-2xl font-bold text-green-600" id="successExecutions">0</div>
+                <div class="text-sm text-gray-500">成功次数</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="text-2xl font-bold text-red-600" id="failedExecutions">0</div>
+                <div class="text-sm text-gray-500">失败次数</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="text-2xl font-bold text-purple-600" id="totalArticles">0</div>
+                <div class="text-sm text-gray-500">总文章数</div>
+            </div>
+        </div>
+
+        <!-- 执行记录列表 -->
+        <div id="recordsList" class="space-y-4">
+            <div class="text-center py-12 text-gray-500">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadExecutionRecords() {
+            try {
+                const response = await fetch('/api/hierarchy/execution-records?limit=50');
+                const data = await response.json();
+
+                const records = data.records || [];
+
+                // 更新统计数据
+                document.getElementById('totalExecutions').textContent = records.length;
+                document.getElementById('successExecutions').textContent = records.filter(r => r.status === 'completed').length;
+                document.getElementById('failedExecutions').textContent = records.filter(r => r.status === 'failed').length;
+                document.getElementById('totalArticles').textContent = records.reduce((sum, r) => sum + (r.articles_pushed || 0), 0);
+
+                // 显示记录列表
+                const container = document.getElementById('recordsList');
+                if (records.length === 0) {
+                    container.innerHTML = '<div class="text-center py-12 text-gray-500">暂无执行记录</div>';
+                    return;
+                }
+
+                container.innerHTML = records.map(record => {
+                    const statusConfig = {
+                        'completed': { color: 'green', icon: '✅', text: '成功' },
+                        'failed': { color: 'red', icon: '❌', text: '失败' },
+                        'running': { color: 'blue', icon: '🔄', text: '运行中' },
+                        'pending': { color: 'yellow', icon: '⏳', text: '等待中' }
+                    };
+
+                    const status = statusConfig[record.status] || statusConfig['pending'];
+
+                    return `
+                        <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <span class="px-3 py-1.5 bg-${status.color}-100 text-${status.color}-700 rounded-full text-sm font-medium">
+                                            ${status.icon} ${status.text}
+                                        </span>
+                                        <span class="font-mono text-sm text-gray-500">${record.repository}</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">${record.message || '无消息'}</div>
+                                </div>
+                                <div class="text-sm text-gray-500">
+                                    ${new Date(record.created_at).toLocaleString('zh-CN')}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-4 gap-4 mb-4">
+                                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                    <div class="text-xs text-gray-500">采集</div>
+                                    <div class="font-mono text-lg font-bold text-gray-900">${record.articles_collected || 0}</div>
+                                </div>
+                                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                    <div class="text-xs text-gray-500">处理</div>
+                                    <div class="font-mono text-lg font-bold text-gray-900">${record.articles_processed || 0}</div>
+                                </div>
+                                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                    <div class="text-xs text-gray-500">推送</div>
+                                    <div class="font-mono text-lg font-bold text-gray-900">${record.articles_pushed || 0}</div>
+                                </div>
+                                <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                    <div class="text-xs text-gray-500">进度</div>
+                                    <div class="font-mono text-lg font-bold text-gray-900">${record.progress || 0}%</div>
+                                </div>
+                            </div>
+
+                            ${record.error ? `
+                                <div class="bg-red-50 border-l-4 border-red-500 p-3 mb-2">
+                                    <div class="text-sm text-red-800">${record.error}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('加载执行记录失败:', error);
+                document.getElementById('recordsList').innerHTML = `
+                    <div class="text-center py-12 text-red-500">
+                        加载失败: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 页面加载时执行
+        loadExecutionRecords();
+
+        // 每10秒自动刷新
+        setInterval(loadExecutionRecords, 10000);
+    </script>
+</body>
+</html>
